@@ -1,0 +1,33 @@
+
+name: Generar ejecutable Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  crear-ejecutable:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar librerias
+        run: python -m pip install psutil pyinstaller
+
+      - name: Crear ejecutable
+        run: python -m PyInstaller --onefile --windowed --name MonitorEquipo monitor_equipo_Pitch_F.py
+
+      - name: Publicar ejecutable
+        uses: actions/upload-artifact@v4
+        with:
+          name: MonitorEquipo-Windows
+          path: dist/MonitorEquipo.exe
+          if-no-files-found: error
